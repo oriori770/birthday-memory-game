@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# משחק הזיכרון והמשימות ליום הולדת (Hebrew RTL)
 
-## Getting Started
+אפליקציית ווב מותאמת מובייל (RTL מלא בעברית) למשחק זיכרון אישי בן 10 קלפים (5 זוגות) עם 10 משימות חווייתיות, אימות אוטומטי, מנגנוני גיבוי (`fallback`) ולוח בקרה בזמן אמת למנחה.
 
-First, run the development server:
+## מה כלול בפרויקט
+- **מסך שחקן (`/`)**:
+  - כניסה מהירה לפי שם תצוגה (+ קוד אירוע אופציונלי) עם שמירה אוטומטית ב-`localStorage` ותור סנכרון חוזר במקרה של ניתוקים.
+  - לוח זיכרון אישי בן 10 קלפים (5 זוגות) עם אנימציית היפוך 3D ונעילה בין תורות.
+  - **10 שלבי משימות מלאים**:
+    1. צילום + אימות Gemini Vision (`/api/verify-image`) עם דחיסת JPEG בצד הלקוח (עד 1024px) ונפילה לאישור מנחה.
+    2. זיהוי קול לביטוי `"לחיים לחיים"` (Web Speech API → גיבוי `/api/transcribe` → אישור מנחה).
+    3. כרטיס גירוד אינטראקטיבי ב-`<canvas>` עם `PointerEvent` + כפתור חשיפה לאחר טיימר.
+    4. צביעת עוגת יום הולדת ב-SVG (8 אזורים, נדרשים 5).
+    5. סידור ציר זמן של 4 תמונות (הקשה להחלפה + חיצים + הקלת שנים לאחר 2 ניסיונות).
+    6. שאלת טריוויה אישית (עם מעבר אוטומטי לאחר מיצוי ניסיונות).
+    7. כתיבת ברכה קצרה (20–120 תווים) שנשמרת ומסונכרנת למנחה.
+    8. הדבקה וגרירה של מדבקות על תמונת רקע.
+    9. פיצוח קוד סודי (עם רמז לאחר 2 שגיאות ואפשרות אישור מנחה).
+    10. ספרינט מחיאות כפיים מהירות (7 שניות, השלמה אוטומטית בסיום הספירה).
+  - מצבי קצה מלאים: `BONUS_TASKS_ONLY` (אם כל 5 הזוגות נמצאו לפני שלב 10), `FREE_MATCH` (אם נותרו קלפים אחרי שלב 10), **איפוס לוח / סיבוב חדש** ו**משחק חוזר של משימה מסוימת** עם עדכון חי למנחה.
+- **לוח בקרה למנחה (`/host`)**:
+  - מוגן בשער PIN קל (`/api/host-auth`, ברירת מחדל `1234` דרך `HOST_PIN`).
+  - שליטה בתקרת השלב הגלובלית (`max_unlocked_stage`) **בלי לקפוץ בכוח** על שחקנים שנמצאים באמצע שלב קודם.
+  - תור אישורים ידני בראש המסך לשחקנים בסטטוס `needs_host`.
+  - עקיפה ממוקדת לכל שחקן ("עקוף משימה ופתח קלפים" / "פתח שלב אישי") ורשימת שחקנים בזמן אמת.
 
+## התאמה אישית לאירוע שלכם
+1. ערכו את `src/config/game-config.ts` (שם החוגג/ת, שאלת הטריוויה, הקוד הסודי, כיתובי ציר הזמן ועוד).
+2. החליפו את התמונות תחת `public/game/`:
+   - `public/game/cards/` — 5 תמונות לזוגות הקלפים (`cake.jpg`, `toast.jpg`, `travel.jpg`, `music.jpg`, `gift.jpg`)
+   - `public/game/timeline/` — 4 תמונות היסטוריות (`childhood.jpg`, `school.jpg`, `trip.jpg`, `today.jpg`)
+   - `public/game/stickers/scene.jpg` — תמונת הרקע למשימת המדבקות
+
+## הרצה מקומית (עובד מיד גם ללא מפתחות!)
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
+אם לא מוגדרים מפתחות Supabase, האפליקציה עובדת אוטומטית ב**מצב הדגמה מקומי** המסנכרן בזמן אמת בין לשונית `/` ללשונית `/host` באותו דפדפן.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## חיבור ל-Supabase ופריסה (Deploy)
+1. צרו פרויקט ב-[Supabase](https://supabase.com) והריצו את `supabase/schema.sql` בתוך ה-SQL Editor.
+2. העתיקו את `.env.example` ל-`.env.local` (או הגדירו ב-Vercel / פלטפורמת הפריסה):
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `HOST_PIN` (ברירת מחדל `1234`)
+   - `GEMINI_API_KEY` (לאימות תמונות בשלב 1)
+   - `GROQ_API_KEY` או `DEEPGRAM_API_KEY` (אופציונלי — שכבת גיבוי לתמלול קולי בשלב 2)
+3. פרסו ל-Vercel או לכל שרת Node.js (`npm run build && npm start`).

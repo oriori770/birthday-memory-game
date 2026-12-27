@@ -1,26 +1,182 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-canvas: #fbf6ee;
+  --bg-surface: #ffffff;
+  --bg-warm: #f4eadc;
+  --bg-warm-deep: #eadbc6;
+  --ink-primary: #241c18;
+  --ink-secondary: #68584d;
+  --ink-muted: #938275;
+  --accent-coral: #d95338;
+  --accent-coral-hover: #bf4229;
+  --accent-coral-soft: #fdece8;
+  --accent-teal: #16695e;
+  --accent-teal-soft: #e6f3f0;
+  --accent-gold: #d99714;
+  --accent-gold-soft: #fef4dc;
+  --status-success: #167a47;
+  --status-success-soft: #e5f6ec;
+  --status-warn: #b45309;
+  --status-warn-soft: #fef3c7;
+  --status-error: #be123c;
+  --status-error-soft: #ffe4e8;
+  --border-subtle: rgba(36, 28, 24, 0.1);
+  --border-strong: rgba(36, 28, 24, 0.18);
+  --shadow-card: 0 10px 30px -12px rgba(64, 42, 24, 0.14),
+    0 2px 6px -1px rgba(64, 42, 24, 0.06);
+  --shadow-soft: 0 4px 14px -4px rgba(64, 42, 24, 0.1);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--bg-canvas);
+  --color-foreground: var(--ink-primary);
+  --font-sans: var(--font-heebo), "Heebo", system-ui, sans-serif;
+  --font-serif: var(--font-frank-ruhl), "Frank Ruhl Libre", Georgia, serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-heebo), "Heebo", system-ui, sans-serif;
+  background-color: var(--bg-canvas);
+  background-image: radial-gradient(
+      circle at 12% 8%,
+      rgba(217, 151, 20, 0.09),
+      transparent 38%
+    ),
+    radial-gradient(
+      circle at 88% 16%,
+      rgba(217, 83, 56, 0.08),
+      transparent 40%
+    ),
+    radial-gradient(
+      circle at 50% 100%,
+      rgba(22, 105, 94, 0.06),
+      transparent 45%
+    );
+  background-attachment: fixed;
+  color: var(--ink-primary);
+}
+
+.font-display {
+  font-family: var(--font-frank-ruhl), "Frank Ruhl Libre", Georgia, serif;
+}
+
+/* Warm elevated paper card */
+.paper-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+}
+
+.paper-well {
+  background: var(--bg-warm);
+  border: 1px solid var(--border-subtle);
+}
+
+/* 3D Memory Card Flip */
+.card-scene {
+  perspective: 900px;
+}
+
+.card-flipper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card-flipper.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 1rem;
+  overflow: hidden;
+}
+
+.card-face-front {
+  transform: rotateY(180deg);
+}
+
+/* Subtle decorative diamond weave on card back */
+.card-back-pattern {
+  background-color: #16695e;
+  background-image: radial-gradient(
+      rgba(251, 246, 238, 0.2) 1.25px,
+      transparent 1.25px
+    ),
+    radial-gradient(rgba(227, 160, 24, 0.22) 1.25px, transparent 1.25px);
+  background-size: 18px 18px;
+  background-position: 0 0, 9px 9px;
+}
+
+/* Celebratory micro-animations */
+@keyframes pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.92) translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes match-glow {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes gentle-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-5px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+.animate-pop-in {
+  animation: pop-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-match {
+  animation: match-glow 0.45s ease-out;
+}
+
+.animate-shake {
+  animation: gentle-shake 0.38s ease-in-out;
+}
+
+/* Touch ergonomics for interactive drawing/scratch/sticker surfaces */
+.touch-surface {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
 }

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 320" fill="none">
+  <!-- Background festive bunting & plate outline -->
+  <rect x="0" y="0" width="360" height="320" rx="20" fill="#FFFDF9"/>
+  <!-- Region 1: Left balloon -->
+  <path id="balloon-left" d="M62 115 C32 115 24 82 32 54 C40 28 76 26 88 52 C98 78 90 115 62 115 Z" fill="#FFFFFF" stroke="#241C18" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M62 115 Q58 148 72 175" stroke="#241C18" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Region 2: Right balloon -->
+  <path id="balloon-right" d="M298 112 C270 112 262 78 272 50 C282 24 318 26 326 54 C334 82 326 112 298 112 Z" fill="#FFFFFF" stroke="#241C18" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M298 112 Q302 145 286 175" stroke="#241C18" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Region 3: Candles -->
+  <path id="candles" d="M138 68 H152 V118 H138 Z M173 56 H187 V118 H173 Z M208 68 H222 V118 H208 Z" fill="#FFFFFF" stroke="#241C18" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- Region 4: Flames -->
+  <path id="flames" d="M145 42 C152 52 152 63 145 66 C138 63 138 52 145 42 Z M180 30 C187 40 187 51 180 54 C173 51 173 40 180 30 Z M215 42 C222 52 222 63 215 66 C208 63 208 52 215 42 Z" fill="#FFFFFF" stroke="#241C18" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Region 5: Frosting drip -->
+  <path id="frosting-top" d="M98 122 C98 114 106 112 118 112 H242 C254 112 262 114 262 122 V146 C250 156 238 156 230 144 C220 158 204 158 196 144 C186 160 174 160 164 144 C156 158 140 158 130 144 C122 156 110 156 98 146 Z" fill="#FFFFFF" stroke="#241C18" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- Region 6: Upper cake tier -->
+  <path id="cake-upper" d="M100 146 C110 156 122 156 130 144 C140 158 156 158 164 144 C174 160 186 160 196 144 C204 158 220 158 230 144 C238 156 250 156 260 146 V192 H100 Z" fill="#FFFFFF" stroke="#241C18" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- Region 7: Lower cake tier -->
+  <path id="cake-lower" d="M78 192 H282 V252 C282 258 276 262 268 262 H92 C84 262 78 258 78 252 Z" fill="#FFFFFF" stroke="#241C18" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- Region 8: Cake stand -->
+  <path id="cake-stand" d="M58 262 H302 C302 272 292 278 278 278 H206 L216 296 H244 C244 303 238 308 228 308 H132 C122 308 116 303 116 296 H144 L154 278 H82 C68 278 58 272 58 262 Z" fill="#FFFFFF" stroke="#241C18" stroke-width="3.5" stroke-linejoin="round"/>
+</svg>
