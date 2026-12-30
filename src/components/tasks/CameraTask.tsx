@@ -82,7 +82,7 @@ export function CameraTask({ onComplete }: TaskComponentProps) {
       status: "needs_host",
       proofType: "camera_ai",
       timestamp: new Date().toISOString(),
-      summary: "צילם/ה תמונה — ממתין לאישור מנחה",
+      summary: "צילם/ה סלפי עם כלת יום ההולדת — ממתין לאישור מנחה",
     });
   };
 
@@ -99,7 +99,7 @@ export function CameraTask({ onComplete }: TaskComponentProps) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={previewUrl}
-            alt="תצוגה מקדימה של התמונה שצולמה"
+            alt="תצוגה מקדימה של הסלפי שצולם"
             className="max-h-60 w-full object-cover"
           />
           {busy && (
@@ -116,7 +116,7 @@ export function CameraTask({ onComplete }: TaskComponentProps) {
         id="camera-file-input"
         type="file"
         accept="image/*"
-        capture="environment"
+        capture="user"
         onChange={handleFileChange}
         className="hidden"
       />
@@ -136,12 +136,12 @@ export function CameraTask({ onComplete }: TaskComponentProps) {
         ) : attempts > 0 ? (
           <>
             <RefreshCw className="h-5 w-5" />
-            <span>צלמו תמונה נוספת</span>
+            <span>צלמו סלפי נוסף</span>
           </>
         ) : (
           <>
             <Camera className="h-5 w-5" />
-            <span>פתיחת מצלמה וצילום</span>
+            <span>פתיחת מצלמה לסלפי</span>
           </>
         )}
       </button>

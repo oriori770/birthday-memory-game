@@ -40,16 +40,17 @@ export async function POST(request: Request) {
       });
     }
 
-    const model = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
+    const model = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
     const arrayBuffer = await file.arrayBuffer();
     const base64Data = Buffer.from(arrayBuffer).toString("base64");
     const mimeType = file.type || "image/jpeg";
 
     const prompt = [
-      "אתה בודק תמונות ידידותי למשחק יום הולדת משפחתי/חברתי.",
+      "אתה בודק תמונות ידידותי למשחק יום הולדת של ילדה בת 3.",
       `הקריטריון למשימה: ${criteria}`,
-      "היה נדיב ושמח: כל תמונה אמיתית מהאירוע, חיוך, חברים, משקה, עוגה, אוכל או קישוט חגיגי — יש לאשר (verified: true).",
-      "דחה רק אם התמונה שחורה לגמרי, מטושטשת לחלוטין או לא קשורה כלל למשימה.",
+      "אשר (verified: true) רק אם רואים בתמונה לפחות שני פרצופים של אנשים, ואחד מהם נראה כמו ילדה קטנה / פעוטה (בערך בגילאי 2 עד 4).",
+      "היה ידידותי ומבין לגבי זווית סלפי, חצי חיוך או תזוזה קלה של ילדה קטנה, כל עוד באמת רואים לפחות שני פרצופים ואחד מהם של ילדה קטנה.",
+      "דחה (verified: false) אם יש רק פרצוף אחד או בכלל בלי פרצופים, אם אין ילדה קטנה בתמונה, או אם התמונה שחורה/מטושטשת מדי מכדי לזהות.",
       'החזר אך ורק JSON תקני במבנה: {"verified": boolean, "reason": "הסבר קצר בעברית עד 12 מילים"}.',
     ].join("\n");
 
@@ -86,6 +87,13 @@ export async function POST(request: Request) {
       );
 
       if (!response.ok) {
+        const errorBody = await response.text().catch(() => "");
+        console.error("[verify-image] Gemini API error:", {
+          status: response.status,
+          statusText: response.statusText,
+          model,
+          body: errorBody.slice(0, 500),
+        });
         return NextResponse.json(
           {
             verified: false,
@@ -118,8 +126,8 @@ export async function POST(request: Request) {
           typeof parsed.reason === "string" && parsed.reason.trim()
             ? parsed.reason.trim()
             : parsed.verified
-              ? "איזו תמונה נהדרת! המשימה אושרה."
-              : "התמונה לא התאימה למשימה — נסו שוב.",
+              ? "איזה סלפי נהדר! המשימה אושרה."
+              : "לא זוהו שני פרצופים כולל כלת יום ההולדת — נסו שוב.",
       });
     } finally {
       clearTimeout(timeout);

@@ -5,7 +5,7 @@ import type { StageDefinition } from "@/types/game";
  * ניתן לערוך כאן בקלות את שם החוגג/ת, הקלפים, השאלות, הקוד הסודי ותמונות ציר הזמן.
  */
 export const BIRTHDAY_CONFIG = {
-  celebrantName: "נועה",
+  celebrantName: "מושקי",
   eventTitle: "חגיגת יום ההולדת",
   eventSubtitle: "משחק הזיכרון והמשימות האישי",
   totalPairs: 5,
@@ -42,11 +42,11 @@ export const BIRTHDAY_CONFIG = {
     },
   ],
 
-  /** שלב 1: צילום ואימות AI */
+  /** שלב 1: סלפי עם כלת יום ההולדת ואימות AI */
   cameraTask: {
-    promptHint: "צלמו חיוך גדול, כוסית לחיים, עוגה או רגע שמח מהחגיגה",
+    promptHint: "עשו סלפי עם כלת יום ההולדת כך שרואים היטב את שני הפרצופים שלכם",
     geminiCriteria:
-      "תמונה מהחגיגה הכוללת אדם מחייך, קבוצת חברים, משקה/כוסית, אוכל חגיגי, עוגה, בלונים או קישוט יום הולדת.",
+      "סלפי שבו נראים בבירור לפחות שני פרצופים, ואחד מהם הוא של ילדה קטנה כבת 3 (כלת יום ההולדת).",
     timeoutMs: 9500,
     maxRetries: 1,
   },
@@ -94,47 +94,47 @@ export const BIRTHDAY_CONFIG = {
   timelineTask: {
     items: [
       {
-        id: "childhood",
-        year: 1998,
-        title: "ילדות ובועות סבון",
-        caption: "התלת-אופן האדום בחצר",
-        image: "/game/timeline/childhood.jpg",
+        id: "crawling",
+        year: 2024,
+        title: "במיטה",
+        caption: "בבית של סבא וסבתא ביתר",
+        image: "/game/timeline/crawling.jpeg",
       },
       {
-        id: "school",
-        year: 2010,
+        id: "sitting",
+        year: 2024,
         title: "תיכון וחברים",
         caption: "אופניים מתחת לעץ הסיגלון",
-        image: "/game/timeline/school.jpg",
+        image: "/game/timeline/sitting.jpeg",
       },
       {
-        id: "trip",
+        id: "standing",
         year: 2018,
         title: "הטיול הגדול",
         caption: "קפה מול פסגות ההרים",
-        image: "/game/timeline/trip.jpg",
+        image: "/game/timeline/standing.jpeg",
       },
       {
-        id: "today",
+        id: "trip",
         year: 2026,
         title: "היום — חוגגים!",
         caption: "ערב זיקוקים ויום הולדת על הגג",
-        image: "/game/timeline/today.jpg",
+        image: "/game/timeline/trip.jpeg",
       },
     ],
-    initialOrder: ["trip", "childhood", "today", "school"],
+    initialOrder: ["standing", "crawling", "trip", "sitting"],
   },
 
   /** שלב 6: שאלה אמריקאית אישית */
   mcqTask: {
-    question: "מה הבילוי האהוב ביותר על כלת/חתן השמחה בשבת בבוקר?",
+    question: "בלי מה מושקי לא מוכנה ללכת לישון?",
     options: [
-      { id: "a", label: "קפה טוב וטיול קליל מול הים" },
-      { id: "b", label: "ספונג׳ה ב-6:00 בבוקר" },
-      { id: "c", label: "ישיבת זום של שלוש שעות" },
-      { id: "d", label: "עמידה בפקק באיילון" },
+      { id: "a", label: "הבובה/השמיכה האהובה שלה" },
+      { id: "b", label: "סיפור לפני השינה" },
+      { id: "c", label: "בקבוק מים חמים" },
+      { id: "d", label: "חיבוק מאבא ואמא" },
     ],
-    correctOptionId: "a",
+    correctOptionId: "c",
     maxWrongAttempts: 2,
   },
 
@@ -161,9 +161,9 @@ export const BIRTHDAY_CONFIG = {
 
   /** שלב 9: קוד סיפור אישי */
   codeTask: {
-    secretCode: "1996",
-    prompt: "מהי שנת הלידה / הקוד הסודי של הסיפור האישי? (4 תווים)",
-    hintAfterTwoMisses: "רמז: השנה מתחילה ב-19 ומסתיימת ב-96 😉",
+    secretCode: "22484",
+    prompt: "מה תאריך הלידה העברי ב 5 ספרות",
+    hintAfterTwoMisses: "רמז: כב = 22, טבת חודש רביעי, שנת פד = 84 😉",
   },
 
   /** שלב 10: מחיאות כפיים מהירות */
@@ -177,11 +177,11 @@ export const STAGES: StageDefinition[] = [
   {
     stage: 1,
     kind: "camera",
-    title: "צלמו רגע מהחגיגה",
-    shortTitle: "צילום AI",
+    title: "סלפי עם כלת יום ההולדת",
+    shortTitle: "סלפי AI",
     instruction:
-      "צלמו תמונה חגיגית מהאירוע (חיוך, כוסית או קישוט). הבינה המלאכותית תאשר מיד!",
-    badgeText: "מצלמה + AI",
+      "צלמו סלפי ביחד עם כלת יום ההולדת כך שרואים את שני הפרצופים. הבינה המלאכותית תאשר מיד!",
+    badgeText: "סלפי + AI",
   },
   {
     stage: 2,
@@ -224,7 +224,7 @@ export const STAGES: StageDefinition[] = [
     kind: "mcq",
     title: "שאלת טריוויה אישית",
     shortTitle: "שאלת טריוויה",
-    instruction: "בחרו את התשובה הכי נכונה על בעל/ת השמחה.",
+    instruction: "בחרו את התשובה הכי נכונה על מושקי.",
     badgeText: "שאלה אמריקאית",
   },
   {
@@ -248,7 +248,7 @@ export const STAGES: StageDefinition[] = [
     kind: "code",
     title: "פצחו את הקוד הסודי",
     shortTitle: "קוד סודי",
-    instruction: "הקלידו את הקוד בן 4 הספרות מתוך הסיפור האישי.",
+    instruction: "הקלידו את הקוד בן 5 הספרות!",
     badgeText: "קוד סיפור",
   },
   {

@@ -341,7 +341,7 @@ export function PlayerGame() {
               />
             </div>
 
-            <div>
+            {/* <div>
               <label
                 htmlFor="room-code-input"
                 className="mb-1.5 block text-sm font-semibold text-[var(--ink-secondary)]"
@@ -363,7 +363,7 @@ export function PlayerGame() {
                 placeholder="השאירו ריק לכניסה ישירה"
                 className="w-full rounded-2xl border border-[var(--border-subtle)] bg-[#FFFDF9] px-4 py-3 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-teal)] focus:outline-none"
               />
-            </div>
+            </div> */}
 
             {joinError && (
               <p className="rounded-xl bg-[var(--status-error-soft)] px-3.5 py-2 text-xs font-semibold text-[var(--status-error)]">

@@ -41,7 +41,10 @@ export default function RootLayout({
       dir="rtl"
       className={`${heebo.variable} ${frankRuhl.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)] selection:bg-[#D95338]/20 selection:text-[#241C18]">
+      <body
+        suppressHydrationWarning
+        className="min-h-full flex flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)] selection:bg-[#D95338]/20 selection:text-[#241C18]"
+      >
         {children}
       </body>
     </html>
