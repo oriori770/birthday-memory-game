@@ -1,22 +1,56 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 320" fill="none">
-  <!-- Background festive bunting & plate outline -->
-  <rect x="0" y="0" width="360" height="320" rx="20" fill="#FFFDF9"/>
-  <!-- Region 1: Left balloon -->
-  <path id="balloon-left" d="M62 115 C32 115 24 82 32 54 C40 28 76 26 88 52 C98 78 90 115 62 115 Z" fill="#FFFFFF" stroke="#241C18" stroke-width="3.5" stroke-linejoin="round"/>
-  <path d="M62 115 Q58 148 72 175" stroke="#241C18" stroke-width="2.5" stroke-linecap="round"/>
-  <!-- Region 2: Right balloon -->
-  <path id="balloon-right" d="M298 112 C270 112 262 78 272 50 C282 24 318 26 326 54 C334 82 326 112 298 112 Z" fill="#FFFFFF" stroke="#241C18" stroke-width="3.5" stroke-linejoin="round"/>
-  <path d="M298 112 Q302 145 286 175" stroke="#241C18" stroke-width="2.5" stroke-linecap="round"/>
-  <!-- Region 3: Candles -->
-  <path id="candles" d="M138 68 H152 V118 H138 Z M173 56 H187 V118 H173 Z M208 68 H222 V118 H208 Z" fill="#FFFFFF" stroke="#241C18" stroke-width="3.5" stroke-linejoin="round"/>
-  <!-- Region 4: Flames -->
-  <path id="flames" d="M145 42 C152 52 152 63 145 66 C138 63 138 52 145 42 Z M180 30 C187 40 187 51 180 54 C173 51 173 40 180 30 Z M215 42 C222 52 222 63 215 66 C208 63 208 52 215 42 Z" fill="#FFFFFF" stroke="#241C18" stroke-width="3" stroke-linejoin="round"/>
-  <!-- Region 5: Frosting drip -->
-  <path id="frosting-top" d="M98 122 C98 114 106 112 118 112 H242 C254 112 262 114 262 122 V146 C250 156 238 156 230 144 C220 158 204 158 196 144 C186 160 174 160 164 144 C156 158 140 158 130 144 C122 156 110 156 98 146 Z" fill="#FFFFFF" stroke="#241C18" stroke-width="3.5" stroke-linejoin="round"/>
-  <!-- Region 6: Upper cake tier -->
-  <path id="cake-upper" d="M100 146 C110 156 122 156 130 144 C140 158 156 158 164 144 C174 160 186 160 196 144 C204 158 220 158 230 144 C238 156 250 156 260 146 V192 H100 Z" fill="#FFFFFF" stroke="#241C18" stroke-width="3.5" stroke-linejoin="round"/>
-  <!-- Region 7: Lower cake tier -->
-  <path id="cake-lower" d="M78 192 H282 V252 C282 258 276 262 268 262 H92 C84 262 78 258 78 252 Z" fill="#FFFFFF" stroke="#241C18" stroke-width="3.5" stroke-linejoin="round"/>
-  <!-- Region 8: Cake stand -->
-  <path id="cake-stand" d="M58 262 H302 C302 272 292 278 278 278 H206 L216 296 H244 C244 303 238 308 228 308 H132 C122 308 116 303 116 296 H144 L154 278 H82 C68 278 58 272 58 262 Z" fill="#FFFFFF" stroke="#241C18" stroke-width="3.5" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" fill="none">
+  <defs>
+    <clipPath id="celebrant-portrait-clip">
+      <circle cx="180" cy="102" r="52" />
+    </clipPath>
+  </defs>
+
+  <!-- Background card -->
+  <rect x="0" y="0" width="360" height="360" rx="20" fill="#FFFDF9"/>
+
+  <!-- Balloon strings -->
+  <path d="M58 134 Q54 168 72 198" stroke="#241C18" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M302 134 Q306 168 288 198" stroke="#241C18" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Region 1: Portrait halo behind celebrant -->
+  <circle id="portrait-halo" cx="180" cy="102" r="52" fill="#FFF6E5" stroke="#241C18" stroke-width="3.2"/>
+
+  <!-- Celebrant smiling face portrait -->
+  <image
+    href="mushki-face.png"
+    x="120"
+    y="48"
+    width="112"
+    height="110"
+    preserveAspectRatio="xMidYMid slice"
+    clip-path="url(#celebrant-portrait-clip)"
+  />
+  <circle cx="180" cy="102" r="52" fill="none" stroke="#241C18" stroke-width="3.2"/>
+
+  <!-- Region 2: Birthday crown on top of celebrant's head -->
+  <path id="crown" d="M148 56 L142 26 L164 40 L180 14 L196 40 L218 26 L212 56 Q180 48 148 56 Z" fill="#FFFFFF" stroke="#241C18" stroke-width="3.2" stroke-linejoin="round"/>
+  <circle cx="142" cy="23" r="4" fill="#FFFFFF" stroke="#241C18" stroke-width="2.5"/>
+  <circle cx="180" cy="11" r="4.5" fill="#FFFFFF" stroke="#241C18" stroke-width="2.5"/>
+  <circle cx="218" cy="23" r="4" fill="#FFFFFF" stroke="#241C18" stroke-width="2.5"/>
+
+  <!-- Region 3: Left balloon -->
+  <path id="balloon-left" d="M58 134 C28 134 20 100 28 72 C36 46 72 44 84 70 C94 96 86 134 58 134 Z" fill="#FFFFFF" stroke="#241C18" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- Region 4: Right balloon -->
+  <path id="balloon-right" d="M302 134 C274 134 266 100 276 72 C286 46 322 48 330 76 C338 104 330 134 302 134 Z" fill="#FFFFFF" stroke="#241C18" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- Region 5: Candles -->
+  <path id="candles" d="M104 102 H118 V154 H104 Z M242 102 H256 V154 H242 Z" fill="#FFFFFF" stroke="#241C18" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- Region 6: Flames -->
+  <path id="flames" d="M111 76 C118 86 118 97 111 100 C104 97 104 86 111 76 Z M249 76 C256 86 256 97 249 100 C242 97 242 86 249 76 Z" fill="#FFFFFF" stroke="#241C18" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Region 7: Frosting drip -->
+  <path id="frosting-top" d="M96 158 C96 150 104 148 116 148 H244 C256 148 264 150 264 158 V182 C252 192 240 192 232 180 C222 194 206 194 198 180 C188 196 172 196 162 180 C154 194 138 194 128 180 C120 192 108 192 96 182 Z" fill="#FFFFFF" stroke="#241C18" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- Region 8: Upper cake tier -->
+  <path id="cake-upper" d="M98 182 C108 192 120 192 128 180 C138 194 154 194 162 180 C172 196 188 196 198 180 C206 194 222 194 232 180 C240 192 252 192 262 182 V232 H98 Z" fill="#FFFFFF" stroke="#241C18" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- Region 9: Lower cake tier -->
+  <path id="cake-lower" d="M76 232 H284 V294 C284 300 278 304 270 304 H90 C82 304 76 300 76 294 Z" fill="#FFFFFF" stroke="#241C18" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- Region 10: Cake stand -->
+  <path id="cake-stand" d="M56 304 H304 C304 314 294 320 280 320 H206 L216 338 H244 C244 345 238 350 228 350 H132 C122 350 116 345 116 338 H144 L154 320 H80 C66 320 56 314 56 304 Z" fill="#FFFFFF" stroke="#241C18" stroke-width="3.2" stroke-linejoin="round"/>
+
+  <!-- Celebrant plaque on lower tier -->
+  <rect x="122" y="254" width="116" height="28" rx="14" fill="#FFFDF9" stroke="#241C18" stroke-width="2.5"/>
+  <text x="180" y="273" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="700" fill="#241C18">מושקי בת 3</text>
 </svg>

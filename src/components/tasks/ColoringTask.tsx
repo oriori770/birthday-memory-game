@@ -9,44 +9,47 @@ const REGIONS = [
   {
     id: "balloon-left",
     label: "בלון שמאלי",
-    d: "M62 115 C32 115 24 82 32 54 C40 28 76 26 88 52 C98 78 90 115 62 115 Z",
+    d: "M58 134 C28 134 20 100 28 72 C36 46 72 44 84 70 C94 96 86 134 58 134 Z",
   },
   {
     id: "balloon-right",
     label: "בלון ימני",
-    d: "M298 112 C270 112 262 78 272 50 C282 24 318 26 326 54 C334 82 326 112 298 112 Z",
+    d: "M302 134 C274 134 266 100 276 72 C286 46 322 48 330 76 C338 104 330 134 302 134 Z",
   },
   {
     id: "candles",
     label: "נרות",
-    d: "M138 68 H152 V118 H138 Z M173 56 H187 V118 H173 Z M208 68 H222 V118 H208 Z",
+    d: "M104 102 H118 V154 H104 Z M242 102 H256 V154 H242 Z",
   },
   {
     id: "flames",
     label: "להבות",
-    d: "M145 42 C152 52 152 63 145 66 C138 63 138 52 145 42 Z M180 30 C187 40 187 51 180 54 C173 51 173 40 180 30 Z M215 42 C222 52 222 63 215 66 C208 63 208 52 215 42 Z",
+    d: "M111 76 C118 86 118 97 111 100 C104 97 104 86 111 76 Z M249 76 C256 86 256 97 249 100 C242 97 242 86 249 76 Z",
   },
   {
     id: "frosting-top",
     label: "זיגוג העוגה",
-    d: "M98 122 C98 114 106 112 118 112 H242 C254 112 262 114 262 122 V146 C250 156 238 156 230 144 C220 158 204 158 196 144 C186 160 174 160 164 144 C156 158 140 158 130 144 C122 156 110 156 98 146 Z",
+    d: "M96 158 C96 150 104 148 116 148 H244 C256 148 264 150 264 158 V182 C252 192 240 192 232 180 C222 194 206 194 198 180 C188 196 172 196 162 180 C154 194 138 194 128 180 C120 192 108 192 96 182 Z",
   },
   {
     id: "cake-upper",
     label: "קומה עליונה",
-    d: "M100 146 C110 156 122 156 130 144 C140 158 156 158 164 144 C174 160 186 160 196 144 C204 158 220 158 230 144 C238 156 250 156 260 146 V192 H100 Z",
+    d: "M98 182 C108 192 120 192 128 180 C138 194 154 194 162 180 C172 196 188 196 198 180 C206 194 222 194 232 180 C240 192 252 192 262 182 V232 H98 Z",
   },
   {
     id: "cake-lower",
     label: "קומה תחתונה",
-    d: "M78 192 H282 V252 C282 258 276 262 268 262 H92 C84 262 78 258 78 252 Z",
+    d: "M76 232 H284 V294 C284 300 278 304 270 304 H90 C82 304 76 300 76 294 Z",
   },
   {
     id: "cake-stand",
     label: "מעמד העוגה",
-    d: "M58 262 H302 C302 272 292 278 278 278 H206 L216 296 H244 C244 303 238 308 228 308 H132 C122 308 116 303 116 296 H144 L154 278 H82 C68 278 58 272 58 262 Z",
+    d: "M56 304 H304 C304 314 294 320 280 320 H206 L216 338 H244 C244 345 238 350 228 350 H132 C122 350 116 345 116 338 H144 L154 320 H80 C66 320 56 314 56 304 Z",
   },
 ] as const;
+
+const CROWN_PATH =
+  "M148 56 L142 26 L164 40 L180 14 L196 40 L218 26 L212 56 Q180 48 148 56 Z";
 
 export function ColoringTask({ onComplete }: TaskComponentProps) {
   const palette = BIRTHDAY_CONFIG.coloringTask.palette;
@@ -117,26 +120,111 @@ export function ColoringTask({ onComplete }: TaskComponentProps) {
       {/* איור SVG אינטראקטיבי עם touch-action: none */}
       <div className="touch-surface overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[#FFFDF9] p-2">
         <svg
-          viewBox="0 0 360 320"
-          className="mx-auto h-auto max-h-64 w-full"
+          viewBox="0 0 360 360"
+          className="mx-auto h-auto max-h-72 w-full"
           role="img"
-          aria-label="ציור עוגת יום הולדת לצביעה"
+          aria-label={`ציור עוגת יום ההולדת של ${BIRTHDAY_CONFIG.celebrantName} לצביעה`}
         >
+          <defs>
+            <clipPath id="celebrant-portrait-clip">
+              <circle cx="180" cy="102" r="52" />
+            </clipPath>
+          </defs>
+
           {/* חוטי בלונים */}
           <path
-            d="M62 115 Q58 148 72 175"
+            d="M58 134 Q54 168 72 198"
             stroke="#241C18"
             strokeWidth="2.5"
             strokeLinecap="round"
             fill="none"
           />
           <path
-            d="M298 112 Q302 145 286 175"
+            d="M302 134 Q306 168 288 198"
             stroke="#241C18"
             strokeWidth="2.5"
             strokeLinecap="round"
             fill="none"
           />
+
+          {/* רקע עגול לצביעה מאחורי הפנים של כלת יום ההולדת */}
+          <circle
+            id="color-region-portrait-halo"
+            cx="180"
+            cy="102"
+            r="52"
+            fill={fills["portrait-halo"] ?? "#FFF6E5"}
+            stroke="#241C18"
+            strokeWidth="3.2"
+            onPointerDown={(e) => {
+              e.preventDefault();
+              paintRegion("portrait-halo");
+            }}
+            className="cursor-pointer transition-colors duration-150 hover:opacity-95"
+          />
+
+          {/* תמונת הפנים של מושקי מציצה מעל העוגה */}
+          <image
+            href="/game/coloring/mushki-face.png"
+            x="120"
+            y="48"
+            width="112"
+            height="110"
+            preserveAspectRatio="xMidYMid slice"
+            clipPath="url(#celebrant-portrait-clip)"
+            pointerEvents="none"
+          />
+          <circle
+            cx="180"
+            cy="102"
+            r="52"
+            fill="none"
+            stroke="#241C18"
+            strokeWidth="3.2"
+            pointerEvents="none"
+          />
+
+          {/* כתר יום הולדת לצביעה מעל הראש */}
+          <g
+            id="color-region-crown"
+            onPointerDown={(e) => {
+              e.preventDefault();
+              paintRegion("crown");
+            }}
+            className="cursor-pointer transition-colors duration-150 hover:opacity-90"
+          >
+            <path
+              d={CROWN_PATH}
+              fill={fills["crown"] ?? "#FFFFFF"}
+              stroke="#241C18"
+              strokeWidth="3.2"
+              strokeLinejoin="round"
+            />
+            <circle
+              cx="142"
+              cy="23"
+              r="4"
+              fill={fills["crown"] ?? "#FFFFFF"}
+              stroke="#241C18"
+              strokeWidth="2.5"
+            />
+            <circle
+              cx="180"
+              cy="11"
+              r="4.5"
+              fill={fills["crown"] ?? "#FFFFFF"}
+              stroke="#241C18"
+              strokeWidth="2.5"
+            />
+            <circle
+              cx="218"
+              cy="23"
+              r="4"
+              fill={fills["crown"] ?? "#FFFFFF"}
+              stroke="#241C18"
+              strokeWidth="2.5"
+            />
+          </g>
 
           {REGIONS.map((region) => (
             <path
@@ -154,6 +242,30 @@ export function ColoringTask({ onComplete }: TaskComponentProps) {
               className="cursor-pointer transition-colors duration-150 hover:opacity-90"
             />
           ))}
+
+          {/* שלט קטן על העוגה */}
+          <g pointerEvents="none">
+            <rect
+              x="122"
+              y="254"
+              width="116"
+              height="28"
+              rx="14"
+              fill="#FFFDF9"
+              stroke="#241C18"
+              strokeWidth="2.5"
+            />
+            <text
+              x="180"
+              y="273"
+              textAnchor="middle"
+              fontSize="14"
+              fontWeight="700"
+              fill="#241C18"
+            >
+              {BIRTHDAY_CONFIG.celebrantName} בת 3
+            </text>
+          </g>
         </svg>
       </div>
 

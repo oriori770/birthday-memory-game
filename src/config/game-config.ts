@@ -79,7 +79,7 @@ export const BIRTHDAY_CONFIG = {
   /** שלב 4: צביעת SVG */
   coloringTask: {
     minRegionsColored: 5,
-    totalRegions: 8,
+    totalRegions: 10,
     palette: [
       { id: "coral", name: "אלמוג", hex: "#D95338" },
       { id: "gold", name: "זהב", hex: "#E6A817" },
@@ -204,10 +204,10 @@ export const STAGES: StageDefinition[] = [
   {
     stage: 4,
     kind: "coloring",
-    title: "צובעים את עוגת יום ההולדת",
+    title: "צובעים את העוגה של מושקי",
     shortTitle: "צביעת עוגה",
     instruction:
-      "בחרו צבע מהפלטה והקישו על לפחות 5 חלקים באיור כדי לצבוע אותו.",
+      "בחרו צבע מהפלטה והקישו על לפחות 5 חלקים באיור (הכתר, הבלונים והעוגה של מושקי) כדי לצבוע אותם.",
     badgeText: "צביעת SVG",
   },
   {
