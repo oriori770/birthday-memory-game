@@ -43,7 +43,7 @@ import {
 } from "@/lib/storage";
 import {
   fetchGameConfig,
-  fetchPlayerById,
+  fetchPlayerStatus,
   isSupabaseConfigured,
   subscribeToGameConfig,
   subscribeToPlayer,
@@ -74,7 +74,12 @@ export function PlayerGame() {
   const [joining, setJoining] = useState(false);
 
   const toastTimerRef = useRef<number | null>(null);
+  const playerRef = useRef<PlayerRecord | null>(null);
   const demoMode = !isSupabaseConfigured();
+
+  useEffect(() => {
+    playerRef.current = player;
+  }, [player]);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -106,18 +111,31 @@ export function PlayerGame() {
 
       setMaxUnlockedStage(config.max_unlocked_stage);
       if (local) {
-        setPlayer(local);
-        // בדיקה אם המנחה עדכן את מצב השחקן בזמן ריענון
-        const remote = await fetchPlayerById(local.id);
-        if (mounted && remote) {
+        // בדיקה מול השרת אם השחקן קיים, עודכן על ידי המנחה או נמחק
+        const remoteResult = await fetchPlayerStatus(local.id);
+        if (!mounted) return;
+
+        if (remoteResult.status === "found") {
+          const remote = remoteResult.player;
           const remoteTs = new Date(remote.last_seen_at).getTime();
           const localTs = new Date(local.last_seen_at).getTime();
           if (remoteTs > localTs) {
             setPlayer(remote);
             saveLocalPlayer(remote);
           } else {
+            setPlayer(local);
             await upsertPlayer(local);
           }
+        } else if (remoteResult.status === "missing") {
+          const isQueued = getSyncQueue().some((item) => item.id === local.id);
+          if (isQueued) {
+            setPlayer(local);
+          } else {
+            clearLocalPlayer();
+          }
+        } else {
+          // שגיאת רשת — שומרים על המצב המקומי כדי לא לפגוע בעמידות לאופליין
+          setPlayer(local);
         }
       }
       setPendingSyncCount(getSyncQueue().length);
@@ -145,12 +163,19 @@ export function PlayerGame() {
     };
   }, []);
 
-  // האזנה בזמן אמת לעדכוני מנחה (אישור משימה / עקיפה ממוקדת) עבור השחקן הנוכחי
+  // האזנה בזמן אמת לעדכוני מנחה (אישור משימה / עקיפה ממוקדת / מחיקה) עבור השחקן הנוכחי
   useEffect(() => {
     if (!player?.id) return;
-    const unsub = subscribeToPlayer(player.id, (remotePlayer) => {
-      setPlayer((prev) => {
-        if (!prev) return remotePlayer;
+    const unsub = subscribeToPlayer(
+      player.id,
+      (remotePlayer) => {
+        const prev = playerRef.current;
+        if (!prev) {
+          saveLocalPlayer(remotePlayer);
+          setPlayer(remotePlayer);
+          return;
+        }
+
         const remoteTime = new Date(remotePlayer.last_seen_at).getTime();
         const prevTime = new Date(prev.last_seen_at).getTime();
         if (remoteTime >= prevTime) {
@@ -161,11 +186,18 @@ export function PlayerGame() {
             showToast("המנחה אישר את השלב! אפשר לבחור 2 קלפים 🎉");
           }
           saveLocalPlayer(remotePlayer);
-          return remotePlayer;
+          setPlayer(remotePlayer);
         }
-        return prev;
-      });
-    });
+      },
+      () => {
+        clearLocalPlayer();
+        removeFromSyncQueue(player.id);
+        setPlayer(null);
+        setReplayStage(null);
+        setPendingSyncCount(getSyncQueue().length);
+        showToast("המשחק אופס על ידי המנחה — אפשר להצטרף מחדש!");
+      }
+    );
 
     return () => unsub();
   }, [player?.id, showToast]);

@@ -9,15 +9,21 @@ import {
   ChevronLeft,
   LogOut,
   RefreshCw,
+  RotateCcw,
   ShieldCheck,
+  Trash2,
   Unlock,
   Users,
+  X,
 } from "lucide-react";
 import { HostPinGate } from "@/components/host/HostPinGate";
 import { PlayerRoster } from "@/components/host/PlayerRoster";
 import { BIRTHDAY_CONFIG, STAGES } from "@/config/game-config";
 import { applyHostApproval } from "@/lib/state-machine";
+import { clearLocalPlayer, clearSyncQueue } from "@/lib/storage";
 import {
+  deleteAllPlayers,
+  deletePlayer,
   fetchAllPlayers,
   fetchGameConfig,
   isSupabaseConfigured,
@@ -37,6 +43,11 @@ export function HostDashboard() {
   const [updatingStage, setUpdatingStage] = useState(false);
   const [busyPlayerId, setBusyPlayerId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [confirmModal, setConfirmModal] = useState<
+    null | { type: "single"; player: PlayerRecord } | { type: "all" }
+  >(null);
+  const [resetStageToOne, setResetStageToOne] = useState(true);
+  const [resetting, setResetting] = useState(false);
 
   const demoMode = !isSupabaseConfigured();
 
@@ -93,6 +104,15 @@ export function HostDashboard() {
     };
   }, [authenticated]);
 
+  useEffect(() => {
+    if (!confirmModal || resetting) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setConfirmModal(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [confirmModal, resetting]);
+
   const handleSetMaxStage = async (targetStage: number) => {
     setUpdatingStage(true);
     try {
@@ -140,6 +160,53 @@ export function HostDashboard() {
       flashNotice(`נפתחה תקרה אישית לשלב ${nextCeiling} עבור ${player.name}`);
     } finally {
       setBusyPlayerId(null);
+    }
+  };
+
+  const handleConfirmAction = async () => {
+    if (!confirmModal) return;
+
+    if (confirmModal.type === "single") {
+      const target = confirmModal.player;
+      setResetting(true);
+      setBusyPlayerId(target.id);
+      try {
+        const ok = await deletePlayer(target.id);
+        if (!ok) {
+          flashNotice("שגיאה במחיקת השחקן.");
+          return;
+        }
+        await refreshData();
+        setConfirmModal(null);
+        flashNotice(`השחקן ${target.name} נמחק.`);
+      } finally {
+        setResetting(false);
+        setBusyPlayerId(null);
+      }
+      return;
+    }
+
+    setResetting(true);
+    try {
+      const ok = await deleteAllPlayers();
+      if (!ok) {
+        flashNotice("שגיאה באיפוס השחקנים.");
+        return;
+      }
+      if (resetStageToOne) {
+        await updateMaxUnlockedStage(1);
+      }
+      clearLocalPlayer();
+      clearSyncQueue();
+      await refreshData();
+      setConfirmModal(null);
+      flashNotice(
+        resetStageToOne
+          ? "כל השחקנים אופסו ותקרת השלב הוחזרה לשלב 1!"
+          : "כל השחקנים נמחקו בהצלחה!"
+      );
+    } finally {
+      setResetting(false);
     }
   };
 
@@ -194,6 +261,17 @@ export function HostDashboard() {
           >
             <RefreshCw className="h-3.5 w-3.5" />
             <span>רענון</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setResetStageToOne(true);
+              setConfirmModal({ type: "all" });
+            }}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--status-error-soft)] px-3 py-2 text-xs font-bold text-[var(--status-error)] transition hover:brightness-95"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            <span>איפוס שחקנים</span>
           </button>
           <Link
             href="/"
@@ -394,7 +472,110 @@ export function HostDashboard() {
         busyPlayerId={busyPlayerId}
         onApprovePlayer={(p) => void handleApprovePlayer(p)}
         onBumpOverrideStage={(p) => void handleBumpOverrideStage(p)}
+        onDeletePlayer={(p) => setConfirmModal({ type: "single", player: p })}
       />
+
+      {confirmModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-[2px]"
+          onClick={() => {
+            if (!resetting) setConfirmModal(null);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="host-confirm-modal-title"
+            className="paper-card animate-pop-in w-full max-w-md rounded-3xl p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--status-error-soft)] text-[var(--status-error)]">
+                  <Trash2 className="h-5 w-5" />
+                </div>
+                <h3
+                  id="host-confirm-modal-title"
+                  className="font-display text-xl font-black text-[var(--ink-primary)]"
+                >
+                  {confirmModal.type === "single"
+                    ? `למחוק את השחקן ${confirmModal.player.name}?`
+                    : "איפוס כל השחקנים"}
+                </h3>
+              </div>
+              <button
+                type="button"
+                disabled={resetting}
+                onClick={() => setConfirmModal(null)}
+                aria-label="סגירה"
+                className="rounded-xl p-1.5 text-[var(--ink-muted)] hover:bg-[var(--bg-warm)] hover:text-[var(--ink-primary)] disabled:opacity-50"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {confirmModal.type === "single" ? (
+              <p className="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                הלוח וההתקדמות של{" "}
+                <strong className="text-[var(--ink-primary)]">
+                  {confirmModal.player.name}
+                </strong>{" "}
+                יימחקו ממסך המנחה וממסד הנתונים. אי אפשר לבטל פעולה זו.
+              </p>
+            ) : (
+              <div className="mt-3 space-y-4">
+                <p className="text-sm leading-relaxed text-[var(--ink-secondary)]">
+                  פעולה זו תמחק את כל{" "}
+                  <strong className="text-[var(--ink-primary)]">
+                    {players.length}
+                  </strong>{" "}
+                  השחקנים ממסך המנחה וממסד הנתונים, ותנקה גם נתוני בדיקה מקומיים
+                  בדפדפן זה.
+                </p>
+
+                <label className="flex cursor-pointer items-center gap-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[#FFFDF9] p-3 text-sm font-medium text-[var(--ink-primary)]">
+                  <input
+                    type="checkbox"
+                    checked={resetStageToOne}
+                    disabled={resetting}
+                    onChange={(e) => setResetStageToOne(e.target.checked)}
+                    className="h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--accent-coral)]"
+                  />
+                  <span>להחזיר גם את תקרת השלב הגלובלית לשלב 1</span>
+                </label>
+              </div>
+            )}
+
+            <div className="mt-6 flex items-center justify-end gap-2">
+              <button
+                type="button"
+                disabled={resetting}
+                onClick={() => setConfirmModal(null)}
+                className="rounded-xl border border-[var(--border-subtle)] bg-white px-4 py-2.5 text-xs font-bold text-[var(--ink-secondary)] hover:bg-[var(--bg-warm)] disabled:opacity-50"
+              >
+                ביטול
+              </button>
+              <button
+                type="button"
+                disabled={resetting}
+                onClick={() => void handleConfirmAction()}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--status-error)] px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:brightness-110 disabled:opacity-50"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                <span>
+                  {resetting
+                    ? confirmModal.type === "all"
+                      ? "מאפס..."
+                      : "מוחק..."
+                    : confirmModal.type === "all"
+                      ? "אפס הכול"
+                      : "מחק שחקן"}
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

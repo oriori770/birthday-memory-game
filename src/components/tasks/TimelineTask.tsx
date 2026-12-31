@@ -10,20 +10,44 @@ const ITEMS_MAP = new Map<string, (typeof BIRTHDAY_CONFIG.timelineTask.items)[nu
 );
 const EXPECTED_ORDER = BIRTHDAY_CONFIG.timelineTask.items.map((item) => item.id);
 
+function getSafeOrder(rawOrder: readonly string[]): string[] {
+  const seen = new Set<string>();
+  const valid = rawOrder.filter((id) => {
+    if (!ITEMS_MAP.has(id) || seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
+
+  if (valid.length === EXPECTED_ORDER.length) {
+    return valid;
+  }
+
+  const fallbackSeen = new Set<string>();
+  const fallback: string[] = [];
+  for (const id of [...BIRTHDAY_CONFIG.timelineTask.initialOrder, ...EXPECTED_ORDER]) {
+    if (ITEMS_MAP.has(id) && !fallbackSeen.has(id)) {
+      fallbackSeen.add(id);
+      fallback.push(id);
+    }
+  }
+  return fallback;
+}
+
 export function TimelineTask({ onComplete }: TaskComponentProps) {
-  const [order, setOrder] = useState<string[]>([
-    ...BIRTHDAY_CONFIG.timelineTask.initialOrder,
-  ]);
+  const [order, setOrder] = useState<string[]>(() =>
+    getSafeOrder(BIRTHDAY_CONFIG.timelineTask.initialOrder)
+  );
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [misses, setMisses] = useState(0);
   const [feedback, setFeedback] = useState<string | null>(null);
 
+  const safeOrder = getSafeOrder(order);
   const showYearHint = misses >= 2;
 
   const swapItems = (i: number, j: number) => {
-    if (j < 0 || j >= order.length) return;
     setOrder((prev) => {
-      const next = [...prev];
+      const next = [...getSafeOrder(prev)];
+      if (i < 0 || i >= next.length || j < 0 || j >= next.length) return next;
       [next[i], next[j]] = [next[j], next[i]];
       return next;
     });
@@ -44,7 +68,7 @@ export function TimelineTask({ onComplete }: TaskComponentProps) {
   };
 
   const handleCheckOrder = () => {
-    const isExact = order.every((id, idx) => id === EXPECTED_ORDER[idx]);
+    const isExact = safeOrder.every((id, idx) => id === EXPECTED_ORDER[idx]);
     if (isExact) {
       onComplete({
         status: "done",
@@ -57,14 +81,14 @@ export function TimelineTask({ onComplete }: TaskComponentProps) {
 
     const nextMisses = misses + 1;
     setMisses(nextMisses);
-    const correctSpots = order.filter(
+    const correctSpots = safeOrder.filter(
       (id, idx) => id === EXPECTED_ORDER[idx]
     ).length;
 
     setFeedback(
       nextMisses >= 2
         ? `יש ${correctSpots} תמונות במקום הנכון — חשפנו את השנים כדי לעזור! 😉`
-        : `כמעט! ${correctSpots} מתוך 4 תמונות במקום הנכון. הקישו על שתי תמונות כדי להחליף ביניהן.`
+        : `כמעט! ${correctSpots} מתוך ${EXPECTED_ORDER.length} תמונות במקום הנכון. הקישו על שתי תמונות כדי להחליף ביניהן.`
     );
   };
 
@@ -75,8 +99,9 @@ export function TimelineTask({ onComplete }: TaskComponentProps) {
       </p>
 
       <div className="space-y-2.5">
-        {order.map((id, idx) => {
-          const item = ITEMS_MAP.get(id)!;
+        {safeOrder.map((id, idx) => {
+          const item = ITEMS_MAP.get(id);
+          if (!item) return null;
           const isSelected = selectedIdx === idx;
           return (
             <div
@@ -139,7 +164,7 @@ export function TimelineTask({ onComplete }: TaskComponentProps) {
                 </button>
                 <button
                   type="button"
-                  disabled={idx === order.length - 1}
+                  disabled={idx === safeOrder.length - 1}
                   aria-label={`הזז ${item.title} למטה`}
                   onClick={() => swapItems(idx, idx + 1)}
                   className="rounded-lg bg-[var(--bg-warm)] p-1.5 text-[var(--ink-primary)] transition hover:bg-[var(--bg-warm-deep)] disabled:opacity-30"

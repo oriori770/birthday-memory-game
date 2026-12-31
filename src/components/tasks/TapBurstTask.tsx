@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Flame, Timer } from "lucide-react";
 import { BIRTHDAY_CONFIG } from "@/config/game-config";
 import type { TaskComponentProps } from "@/types/game";
@@ -12,36 +12,40 @@ export function TapBurstTask({ onComplete }: TaskComponentProps) {
   const [timeLeft, setTimeLeft] = useState<number>(durationSeconds);
   const finishedRef = useRef(false);
   const tapsRef = useRef(0);
+  const onCompleteRef = useRef(onComplete);
 
-  const finishBurst = (finalTaps: number, reason: string) => {
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
+
+  const finishBurst = useCallback((finalTaps: number, reason: string) => {
     if (finishedRef.current) return;
     finishedRef.current = true;
-    onComplete({
+    onCompleteRef.current({
       status: "done",
       proofType: "tap_burst",
       timestamp: new Date().toISOString(),
       summary: `${finalTaps} מחיאות כפיים (${reason})`,
     });
-  };
+  }, []);
+
+  const isRunning = started && timeLeft > 0;
 
   useEffect(() => {
-    if (!started) return;
+    if (!isRunning) return;
 
     const interval = window.setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          window.clearInterval(interval);
-          // Fallback מובטח: משלים אוטומטית בסיום הטיימר (PLAN.md §3)
-          finishBurst(tapsRef.current, "הושלם בסיום הספירה");
-          return 0;
-        }
-        return prev - 1;
-      });
+      setTimeLeft((prev) => (prev <= 1 ? 0 : prev - 1));
     }, 1000);
 
     return () => window.clearInterval(interval);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [started]);
+  }, [isRunning]);
+
+  useEffect(() => {
+    if (!started || timeLeft > 0) return;
+    // Fallback מובטח: משלים אוטומטית בסיום הטיימר (PLAN.md §3)
+    finishBurst(tapsRef.current, "הושלם בסיום הספירה");
+  }, [started, timeLeft, finishBurst]);
 
   const handleTap = () => {
     if (finishedRef.current) return;

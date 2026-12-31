@@ -98,6 +98,15 @@ export function removeFromSyncQueue(playerId: string): void {
   }
 }
 
+export function clearSyncQueue(): void {
+  if (!isBrowser()) return;
+  try {
+    window.localStorage.removeItem(SYNC_QUEUE_KEY);
+  } catch {
+    // ignore
+  }
+}
+
 export async function flushSyncQueue(
   upsertFn: (player: PlayerRecord) => Promise<boolean>
 ): Promise<number> {

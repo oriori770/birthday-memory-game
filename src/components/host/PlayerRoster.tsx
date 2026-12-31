@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, FastForward, Search, UserCheck } from "lucide-react";
+import { Check, FastForward, Search, Trash2, UserCheck } from "lucide-react";
 import { BIRTHDAY_CONFIG, getStageDefinition } from "@/config/game-config";
 import { STATUS_LABELS_HE } from "@/lib/state-machine";
 import type { PlayerRecord } from "@/types/game";
@@ -11,6 +11,7 @@ interface PlayerRosterProps {
   busyPlayerId: string | null;
   onApprovePlayer: (player: PlayerRecord) => void;
   onBumpOverrideStage: (player: PlayerRecord) => void;
+  onDeletePlayer: (player: PlayerRecord) => void;
 }
 
 const BADGE_STYLE = {
@@ -39,6 +40,7 @@ export function PlayerRoster({
   busyPlayerId,
   onApprovePlayer,
   onBumpOverrideStage,
+  onDeletePlayer,
 }: PlayerRosterProps) {
   const [filter, setFilter] = useState<
     "all" | "needs_host" | "active" | "completed"
@@ -245,6 +247,17 @@ export function PlayerRoster({
                         <span>הושלם</span>
                       </span>
                     )}
+
+                    <button
+                      type="button"
+                      disabled={isBusy}
+                      onClick={() => onDeletePlayer(p)}
+                      aria-label={`מחיקת השחקן ${p.name}`}
+                      title="מחיקת שחקן"
+                      className="inline-flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-white p-2 text-[var(--ink-muted)] transition hover:border-[var(--status-error)]/40 hover:bg-[var(--status-error-soft)] hover:text-[var(--status-error)] disabled:opacity-50"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
                   </div>
                 </div>
               </article>

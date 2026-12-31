@@ -167,10 +167,22 @@ export async function upsertPlayer(player: PlayerRecord): Promise<boolean> {
 export async function fetchPlayerById(
   playerId: string
 ): Promise<PlayerRecord | null> {
+  const result = await fetchPlayerStatus(playerId);
+  return result.status === "found" ? result.player : null;
+}
+
+export async function fetchPlayerStatus(
+  playerId: string
+): Promise<
+  | { status: "found"; player: PlayerRecord }
+  | { status: "missing" }
+  | { status: "error" }
+> {
   const client = getSupabaseClient();
   if (!client) {
     const map = readDemoPlayers();
-    return map[playerId] ?? null;
+    const found = map[playerId];
+    return found ? { status: "found", player: found } : { status: "missing" };
   }
 
   const { data, error } = await client
@@ -179,8 +191,33 @@ export async function fetchPlayerById(
     .eq("id", playerId)
     .maybeSingle();
 
-  if (error || !data) return null;
-  return data as PlayerRecord;
+  if (error) return { status: "error" };
+  if (!data) return { status: "missing" };
+  return { status: "found", player: data as PlayerRecord };
+}
+
+export async function deletePlayer(playerId: string): Promise<boolean> {
+  const client = getSupabaseClient();
+  if (!client) {
+    const map = readDemoPlayers();
+    delete map[playerId];
+    writeDemoPlayers(map);
+    return true;
+  }
+
+  const { error } = await client.from("players").delete().eq("id", playerId);
+  return !error;
+}
+
+export async function deleteAllPlayers(): Promise<boolean> {
+  const client = getSupabaseClient();
+  if (!client) {
+    writeDemoPlayers({});
+    return true;
+  }
+
+  const { error } = await client.from("players").delete().not("id", "is", null);
+  return !error;
 }
 
 export async function fetchAllPlayers(): Promise<PlayerRecord[]> {
@@ -284,13 +321,15 @@ export function subscribeToGameConfig(
 
 export function subscribeToPlayer(
   playerId: string,
-  onUpdate: (player: PlayerRecord) => void
+  onUpdate: (player: PlayerRecord) => void,
+  onDelete?: () => void
 ): () => void {
   const client = getSupabaseClient();
   if (!client) {
     const notify = () => {
       const found = readDemoPlayers()[playerId];
       if (found) onUpdate(found);
+      else onDelete?.();
     };
     const handleStorage = (e: StorageEvent) => {
       if (e.key === DEMO_PLAYERS_KEY) notify();
@@ -325,6 +364,18 @@ export function subscribeToPlayer(
         if (payload.new) {
           onUpdate(payload.new as PlayerRecord);
         }
+      }
+    )
+    .on(
+      "postgres_changes",
+      {
+        event: "DELETE",
+        schema: "public",
+        table: "players",
+        filter: `id=eq.${playerId}`,
+      },
+      () => {
+        onDelete?.();
       }
     )
     .subscribe();
