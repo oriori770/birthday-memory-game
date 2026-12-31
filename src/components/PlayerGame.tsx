@@ -30,6 +30,7 @@ import {
   createNewRound,
   finishFromBonusMode,
   isStageUnlockedForPlayer,
+  normalizePlayerBoard,
 } from "@/lib/state-machine";
 import {
   clearLocalPlayer,
@@ -116,12 +117,16 @@ export function PlayerGame() {
         if (!mounted) return;
 
         if (remoteResult.status === "found") {
-          const remote = remoteResult.player;
+          const { player: remote, changed: remoteBoardChanged } =
+            normalizePlayerBoard(remoteResult.player);
           const remoteTs = new Date(remote.last_seen_at).getTime();
           const localTs = new Date(local.last_seen_at).getTime();
           if (remoteTs > localTs) {
             setPlayer(remote);
             saveLocalPlayer(remote);
+            if (remoteBoardChanged) {
+              await upsertPlayer(remote);
+            }
           } else {
             setPlayer(local);
             await upsertPlayer(local);
@@ -168,7 +173,8 @@ export function PlayerGame() {
     if (!player?.id) return;
     const unsub = subscribeToPlayer(
       player.id,
-      (remotePlayer) => {
+      (rawRemotePlayer) => {
+        const { player: remotePlayer } = normalizePlayerBoard(rawRemotePlayer);
         const prev = playerRef.current;
         if (!prev) {
           saveLocalPlayer(remotePlayer);

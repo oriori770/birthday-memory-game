@@ -35,6 +35,98 @@ export function createShuffledBoard(): BoardCard[] {
   return cards;
 }
 
+const LEGACY_PAIR_MAP: Record<string, string> = {
+  cake: "trike",
+  toast: "farm",
+  travel: "smile",
+  music: "picnic",
+  gift: "flowers",
+};
+
+/**
+ * מסנכרן לוח שמור (מ-localStorage או Supabase) מול הגדרות הקלפים העדכניות.
+ * ממפה קלפים ישנים שהוחלפו לתמונות החדשות מבלי לאבד מיקום או זוגות שכבר נמצאו.
+ */
+export function syncBoardWithConfig(board: BoardCard[]): {
+  board: BoardCard[];
+  changed: boolean;
+} {
+  const pairById = new Map<string, (typeof BIRTHDAY_CONFIG.cardPairs)[number]>(
+    BIRTHDAY_CONFIG.cardPairs.map((pair) => [pair.pairId, pair])
+  );
+  const fallbackPairs = BIRTHDAY_CONFIG.cardPairs;
+  const dynamicLegacyMap = new Map<string, string>();
+  const usedTargets = new Set<string>();
+
+  for (const card of board) {
+    if (pairById.has(card.pairId)) {
+      usedTargets.add(card.pairId);
+    }
+  }
+
+  let changed = false;
+
+  const nextBoard = board.map((card) => {
+    let target = pairById.get(card.pairId);
+
+    if (!target) {
+      let mappedId = dynamicLegacyMap.get(card.pairId);
+      if (!mappedId) {
+        const preferred = LEGACY_PAIR_MAP[card.pairId];
+        if (preferred && pairById.has(preferred) && !usedTargets.has(preferred)) {
+          mappedId = preferred;
+        } else {
+          const nextUnused = fallbackPairs.find((p) => !usedTargets.has(p.pairId));
+          mappedId = nextUnused?.pairId ?? fallbackPairs[0].pairId;
+        }
+        dynamicLegacyMap.set(card.pairId, mappedId);
+        usedTargets.add(mappedId);
+      }
+      target = pairById.get(mappedId);
+    }
+
+    if (!target) return card;
+
+    const suffixMatch = card.id.match(/-(a|b)$/);
+    const nextId = suffixMatch ? `${target.pairId}-${suffixMatch[1]}` : card.id;
+
+    if (
+      card.pairId !== target.pairId ||
+      card.image !== target.image ||
+      card.label !== target.label ||
+      card.id !== nextId
+    ) {
+      changed = true;
+      return {
+        ...card,
+        id: nextId,
+        pairId: target.pairId,
+        label: target.label,
+        image: target.image,
+      };
+    }
+
+    return card;
+  });
+
+  return { board: changed ? nextBoard : board, changed };
+}
+
+export function normalizePlayerBoard(player: PlayerRecord): {
+  player: PlayerRecord;
+  changed: boolean;
+} {
+  const { board, changed } = syncBoardWithConfig(player.board_json);
+  if (!changed) return { player, changed: false };
+  return {
+    player: {
+      ...player,
+      board_json: board,
+    },
+    changed: true,
+  };
+}
+
 export function createInitialPlayer(
   id: string,
   name: string,

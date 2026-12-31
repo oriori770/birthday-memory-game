@@ -1,4 +1,5 @@
 import type { PlayerRecord, SyncQueueItem } from "@/types/game";
+import { normalizePlayerBoard } from "@/lib/state-machine";
 
 const PLAYER_KEY = "bday_player_state_v1";
 const SYNC_QUEUE_KEY = "bday_sync_queue_v1";
@@ -24,7 +25,11 @@ export function loadLocalPlayer(): PlayerRecord | null {
     if (!parsed?.id || !parsed?.name || !Array.isArray(parsed.board_json)) {
       return null;
     }
-    return parsed;
+    const { player, changed } = normalizePlayerBoard(parsed);
+    if (changed) {
+      saveLocalPlayer(player);
+    }
+    return player;
   } catch {
     return null;
   }
