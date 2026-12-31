@@ -27,7 +27,7 @@
 ## התאמה אישית לאירוע שלכם
 1. ערכו את `src/config/game-config.ts` (שם החוגג/ת, שאלת הטריוויה, הקוד הסודי, כיתובי ציר הזמן ועוד).
 2. החליפו את התמונות תחת `public/game/`:
-   - `public/game/cards/` — 5 תמונות לזוגות הקלפים (`cake.jpg`, `toast.jpg`, `travel.jpg`, `music.jpg`, `gift.jpg`)
+   - `public/game/cards/` — 5 תמונות לזוגות הקלפים (`trike.jpg`, `farm.jpg`, `smile.jpg`, `picnic.jpg`, `flowers.jpg`)
    - `public/game/timeline/` — 4 תמונות היסטוריות (`childhood.jpg`, `school.jpg`, `trip.jpg`, `today.jpg`)
    - `public/game/stickers/scene.jpg` — תמונת הרקע למשימת המדבקות
 

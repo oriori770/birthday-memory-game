@@ -16,29 +16,29 @@ export const BIRTHDAY_CONFIG = {
   /** 5 זוגות קלפים ללוח הזיכרון (10 קלפים בסך הכול) */
   cardPairs: [
     {
-      pairId: "cake",
-      label: "עוגת יום ההולדת",
-      image: "/game/cards/cake.jpg",
+      pairId: "trike",
+      label: "טיול בתלת אופן",
+      image: "/game/cards/trike.jpg",
     },
     {
-      pairId: "toast",
-      label: "לחיים!",
-      image: "/game/cards/toast.jpg",
+      pairId: "farm",
+      label: "ביקור בחווה",
+      image: "/game/cards/farm.jpg",
     },
     {
-      pairId: "travel",
-      label: "חופשה בים",
-      image: "/game/cards/travel.jpg",
+      pairId: "smile",
+      label: "חיוך מתוק",
+      image: "/game/cards/smile.jpg",
     },
     {
-      pairId: "music",
-      label: "גיטרה ומוזיקה",
-      image: "/game/cards/music.jpg",
+      pairId: "picnic",
+      label: "פיקניק בים",
+      image: "/game/cards/picnic.jpg",
     },
     {
-      pairId: "gift",
-      label: "מתנה עטופה",
-      image: "/game/cards/gift.jpg",
+      pairId: "flowers",
+      label: "בין הפרחים",
+      image: "/game/cards/flowers.jpg",
     },
   ],
 

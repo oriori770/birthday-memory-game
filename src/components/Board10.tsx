@@ -163,7 +163,7 @@ export function Board10({
                   <img
                     src={card.image}
                     alt={card.label}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-cover object-[center_20%]"
                     draggable={false}
                   />
                   <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#241C18]/80 via-[#241C18]/45 to-transparent px-2 pb-1.5 pt-4 text-center">
